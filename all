@@ -1,0 +1,435 @@
+# ================= BFS =================
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': [],
+    'F': []
+}
+
+visited = []
+queue = []
+
+visited.append('A')
+queue.append('A')
+
+while queue:
+    node = queue.pop(0)
+    print(node, end=" ")
+
+    for i in graph[node]:
+        if i not in visited:
+            visited.append(i)
+            queue.append(i)
+
+# ================= DFS =================
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': [],
+    'F': []
+}
+
+visited = set()
+
+def dfs(node):
+    if node not in visited:
+        print(node, end=" ")
+        visited.add(node)
+
+        for neighbour in graph[node]:
+            dfs(neighbour)
+
+dfs('A')
+
+# ================= A* =================
+
+graph = {
+    'A': [('B', 1), ('C', 3)],
+    'B': [('D', 3), ('E', 1)],
+    'C': [('F', 5)],
+    'D': [],
+    'E': [('F', 1)],
+    'F': []
+}
+
+heuristic = {
+    'A': 6,
+    'B': 4,
+    'C': 4,
+    'D': 2,
+    'E': 1,
+    'F': 0
+}
+
+open_list = ['A']
+closed_list = []
+
+g = {'A': 0}
+parent = {'A': 'A'}
+
+while open_list:
+    n = None
+
+    for v in open_list:
+        if n is None or g[v] + heuristic[v] < g[n] + heuristic[n]:
+            n = v
+
+    if n == 'F':
+        path = []
+
+        while parent[n] != n:
+            path.append(n)
+            n = parent[n]
+
+        path.append('A')
+        path.reverse()
+
+        print("\nA* Path:", path)
+        break
+
+    for (m, weight) in graph[n]:
+        if m not in open_list and m not in closed_list:
+            open_list.append(m)
+            parent[m] = n
+            g[m] = g[n] + weight
+
+    open_list.remove(n)
+    closed_list.append(n)
+
+# ================= Selection Sort =================
+
+arr = [64, 25, 12, 22, 11]
+
+for i in range(len(arr)):
+    min_index = i
+
+    for j in range(i + 1, len(arr)):
+        if arr[j] < arr[min_index]:
+            min_index = j
+
+    arr[i], arr[min_index] = arr[min_index], arr[i]
+
+print("\nSelection Sort:", arr)
+
+# ================= Prim's =================
+
+INF = 9999999
+
+N = 5
+
+G = [[0, 19, 5, 0, 0],
+     [19, 0, 5, 9, 2],
+     [5, 5, 0, 1, 6],
+     [0, 9, 1, 0, 1],
+     [0, 2, 6, 1, 0]]
+
+selected = [0] * N
+
+selected[0] = True
+
+edge_no = 0
+
+print("\nPrim's MST:")
+
+while edge_no < N - 1:
+
+    minimum = INF
+    a = 0
+    b = 0
+
+    for m in range(N):
+        if selected[m]:
+            for n in range(N):
+                if ((not selected[n]) and G[m][n]):
+                    if minimum > G[m][n]:
+                        minimum = G[m][n]
+                        a = m
+                        b = n
+
+    print(a, "-", b, ":", G[a][b])
+    selected[b] = True
+    edge_no += 1
+
+# ================= Dijkstra =================
+
+graph = {
+    'A': {'B': 1, 'C': 4},
+    'B': {'C': 2, 'D': 5},
+    'C': {'D': 1},
+    'D': {}
+}
+
+distances = {node: float('inf') for node in graph}
+distances['A'] = 0
+
+visited = []
+
+while len(visited) < len(graph):
+
+    min_node = None
+
+    for node in graph:
+        if node not in visited:
+            if min_node is None or distances[node] < distances[min_node]:
+                min_node = node
+
+    visited.append(min_node)
+
+    for neighbour, weight in graph[min_node].items():
+        new_distance = distances[min_node] + weight
+
+        if new_distance < distances[neighbour]:
+            distances[neighbour] = new_distance
+
+print("\nDijkstra:", distances)
+
+# ================= Job Scheduling =================
+
+jobs = [('J1', 2, 100),
+        ('J2', 1, 19),
+        ('J3', 2, 27),
+        ('J4', 1, 25),
+        ('J5', 3, 15)]
+
+jobs.sort(key=lambda x: x[2], reverse=True)
+
+result = []
+
+for job in jobs:
+    result.append(job[0])
+
+print("\nJob Scheduling:", result)
+
+# ================= Kruskal =================
+
+class Graph:
+    def __init__(self, vertices):
+        self.V = vertices
+        self.graph = []
+
+    def add_edge(self, u, v, w):
+        self.graph.append([u, v, w])
+
+    def find(self, parent, i):
+        if parent[i] == i:
+            return i
+        return self.find(parent, parent[i])
+
+    def union(self, parent, rank, x, y):
+        xroot = self.find(parent, x)
+        yroot = self.find(parent, y)
+
+        if rank[xroot] < rank[yroot]:
+            parent[xroot] = yroot
+        elif rank[xroot] > rank[yroot]:
+            parent[yroot] = xroot
+        else:
+            parent[yroot] = xroot
+            rank[xroot] += 1
+
+    def kruskal(self):
+        result = []
+
+        i = 0
+        e = 0
+
+        self.graph = sorted(self.graph, key=lambda item: item[2])
+
+        parent = []
+        rank = []
+
+        for node in range(self.V):
+            parent.append(node)
+            rank.append(0)
+
+        while e < self.V - 1:
+            u, v, w = self.graph[i]
+            i += 1
+
+            x = self.find(parent, u)
+            y = self.find(parent, v)
+
+            if x != y:
+                e += 1
+                result.append([u, v, w])
+                self.union(parent, rank, x, y)
+
+        print("\nKruskal MST:")
+        for u, v, weight in result:
+            print(u, "-", v, "=", weight)
+
+g = Graph(4)
+g.add_edge(0, 1, 10)
+g.add_edge(0, 2, 6)
+g.add_edge(0, 3, 5)
+g.add_edge(1, 3, 15)
+g.add_edge(2, 3, 4)
+
+g.kruskal()
+
+# ================= GBFS =================
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['D', 'E'],
+    'C': ['F'],
+    'D': [],
+    'E': [],
+    'F': []
+}
+
+heuristic = {
+    'A': 5,
+    'B': 3,
+    'C': 4,
+    'D': 2,
+    'E': 1,
+    'F': 0
+}
+
+open_list = ['A']
+visited = []
+
+print("\nGBFS:")
+
+while open_list:
+    open_list.sort(key=lambda x: heuristic[x])
+
+    node = open_list.pop(0)
+
+    if node not in visited:
+        print(node, end=" ")
+        visited.append(node)
+
+        for neighbour in graph[node]:
+            open_list.append(neighbour)
+
+# ================= N Queens =================
+
+N = 4
+
+board = [[0] * N for _ in range(N)]
+
+def is_safe(board, row, col):
+
+    for i in range(col):
+        if board[row][i] == 1:
+            return False
+
+    i = row
+    j = col
+
+    while i >= 0 and j >= 0:
+        if board[i][j] == 1:
+            return False
+        i -= 1
+        j -= 1
+
+    i = row
+    j = col
+
+    while j >= 0 and i < N:
+        if board[i][j] == 1:
+            return False
+        i += 1
+        j -= 1
+
+    return True
+
+def solve(board, col):
+
+    if col >= N:
+        return True
+
+    for i in range(N):
+
+        if is_safe(board, i, col):
+            board[i][col] = 1
+
+            if solve(board, col + 1):
+                return True
+
+            board[i][col] = 0
+
+    return False
+
+solve(board, 0)
+
+print("\nN Queens:")
+
+for row in board:
+    print(row)
+
+# ================= Graph Coloring =================
+
+graph = {
+    'A': ['B', 'C'],
+    'B': ['A', 'C'],
+    'C': ['A', 'B']
+}
+
+colors = {}
+
+available_colors = ['Red', 'Green', 'Blue']
+
+for node in graph:
+    used = []
+
+    for neighbour in graph[node]:
+        if neighbour in colors:
+            used.append(colors[neighbour])
+
+    for color in available_colors:
+        if color not in used:
+            colors[node] = color
+            break
+
+print("\nGraph Coloring:", colors)
+
+# ================= Chatbot =================
+
+while True:
+
+    user = input("\nYou: ").lower()
+
+    if user == "hello":
+        print("Bot: Hi")
+
+    elif user == "how are you":
+        print("Bot: I am fine")
+
+    elif user == "bye":
+        print("Bot: Goodbye")
+        break
+
+    else:
+        print("Bot: I don't understand")
+
+# ================= Expert System =================
+
+fever = input("\nDo you have fever? ")
+cough = input("Do you have cough? ")
+
+if fever == "yes" and cough == "yes":
+    print("You may have flu")
+else:
+    print("You are healthy")
+
+# ================= Fuzzy System =================
+
+temperature = int(input("\nEnter temperature: "))
+
+if temperature < 20:
+    print("Cold")
+
+elif temperature >= 20 and temperature <= 30:
+    print("Warm")
+
+else:
+    print("Hot")
